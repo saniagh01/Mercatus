@@ -1,26 +1,217 @@
+
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --pink: #f84f98;
+  --teal: #24b9c5;
+  --cream: #fff0df;
+  --yellow: #ffd34e;
+  --dark: #29252c;
+  --white: #ffffff;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+* {
+  box-sizing: border-box;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: var(--cream);
+  color: var(--dark);
+}
+
+button, input {
+  font: inherit;
+}
+
+.login-page {
+  min-height: 100vh;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+
+.login-art {
+  background: var(--teal);
+  padding: 45px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.login-art > h1 {
+  position: absolute;
+  top: 25px;
+  color: white;
+  font-size: 32px;
+}
+
+.login-art > h1 span {
+  color: var(--yellow);
+}
+
+.login-art > h2,
+.login-art > p {
+  color: white;
+  text-align: center;
+}
+
+.art-circle {
+  width: 340px;
+  height: 340px;
+  border-radius: 50%;
+  background: var(--yellow);
+  display: grid;
+  place-items: center;
+  align-self: center;
+  margin: 30px 0;
+}
+
+.art-card {
+  background: white;
+  width: 75%;
+  padding: 25px;
+  border-radius: 20px;
+  box-shadow: 10px 12px 0 var(--pink);
+}
+
+.art-card span {
+  color: var(--pink);
+  font-size: 35px;
+}
+
+.art-bars i {
+  display: inline-block;
+  width: 28%;
+  height: 9px;
+  border-radius: 10px;
+  background: var(--pink);
+  margin-right: 5px;
+}
+
+.art-bars i:nth-child(2) {
+  background: var(--teal);
+}
+
+.art-bars i:nth-child(3) {
+  background: var(--yellow);
+}
+
+.login-form-section {
+  background: var(--cream);
+  display: grid;
+  place-items: center;
+  padding: 35px;
+}
+
+.login-form {
+  width: 100%;
+  max-width: 410px;
+}
+
+.eyebrow {
+  color: var(--pink);
+  font-weight: bold;
+  letter-spacing: 2px;
+}
+
+.login-form h2 {
+  font-size: 32px;
+  margin-bottom: 8px;
+}
+
+.form-subtitle {
+  color: #817781;
+  margin-bottom: 30px;
+}
+
+.login-form label {
+  display: block;
+  font-weight: 600;
+  margin: 18px 0 9px;
+}
+
+.login-form input:not([type="checkbox"]) {
+  width: 100%;
+  padding: 15px;
+  border: 1px solid #e3d6cc;
+  border-radius: 10px;
+  background: white;
+  outline-color: var(--teal);
+}
+
+.password-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.password-heading a,
+.signup-text a {
+  color: var(--pink);
+  text-decoration: none;
+  font-weight: bold;
+}
+
+.password-input {
+  position: relative;
+}
+
+.password-input button {
+  position: absolute;
+  right: 12px;
+  top: 13px;
+  border: none;
+  background: transparent;
+  color: var(--teal);
+  font-weight: bold;
+}
+
+.remember {
+  display: flex !important;
+  align-items: center;
+  gap: 8px;
+  font-weight: normal !important;
+}
+
+.login-button {
+  width: 100%;
+  padding: 15px;
+  border: none;
+  border-radius: 10px;
+  background: var(--pink);
+  color: white;
+  font-weight: bold;
+  margin-top: 20px;
+  font-size: 16px;
+}
+
+.login-button:hover {
+  background: #e73580;
+}
+
+.signup-text {
+  text-align: center;
+  margin-top: 28px;
+}
+
+@media (max-width: 750px) {
+  .login-page {
+    grid-template-columns: 1fr;
+  }
+
+  .login-art {
+    min-height: 300px;
+    padding: 25px;
+  }
+
+  .art-circle {
+    width: 220px;
+    height: 220px;
+  }
+
+  .login-form-section {
+    padding: 35px 22px;
+  }
 }
