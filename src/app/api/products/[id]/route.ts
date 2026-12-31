@@ -3,14 +3,18 @@ import { z } from "zod";
 import { supabase } from "../../../../lib/products/db";
 import { updateProductSchema } from "../../../../lib/validations/products";
 import { withStockStatus } from "../../../../lib/products/stock";
+import {
+  PRODUCT_IMAGES_BUCKET,
+  getProductImageUrl,
+} from "../../../../lib/products/storage";
 
-const uuidSchema = z.string().uuid("Invalid product ID format");
+const uuidSchema = z.string().uuid();
 
 type RouteContext = {
   params: Promise<{ id: string }>;
 };
 
-// GET /api/products/[id] - Get a single product
+// GET /api/products/[id] - Fetch a single product
 export async function GET(_request: Request, context: RouteContext) {
   const { id } = await context.params;
 
@@ -28,10 +32,18 @@ export async function GET(_request: Request, context: RouteContext) {
     return NextResponse.json({ error: "Product not found" }, { status: 404 });
   }
 
-  return NextResponse.json({ product: withStockStatus(data) }, { status: 200 });
+  return NextResponse.json(
+    {
+      product: {
+        ...withStockStatus(data),
+        image_url: getProductImageUrl(data.image_path),
+      },
+    },
+    { status: 200 }
+  );
 }
 
-// PATCH /api/products/[id] - Update a product (name, price, stock, etc.)
+// PATCH /api/products/[id] - Update an existing product
 export async function PATCH(request: Request, context: RouteContext) {
   const { id } = await context.params;
 
@@ -55,10 +67,7 @@ export async function PATCH(request: Request, context: RouteContext) {
 
     const { data, error } = await supabase
       .from("products")
-      .update({
-        ...parsed.data,
-        updated_at: new Date().toISOString(),
-      })
+      .update(parsed.data)
       .eq("id", id)
       .select()
       .single();
@@ -71,7 +80,12 @@ export async function PATCH(request: Request, context: RouteContext) {
     }
 
     return NextResponse.json(
-      { product: withStockStatus(data) },
+      {
+        product: {
+          ...withStockStatus(data),
+          image_url: getProductImageUrl(data.image_path),
+        },
+      },
       { status: 200 }
     );
   } catch {
@@ -79,7 +93,7 @@ export async function PATCH(request: Request, context: RouteContext) {
   }
 }
 
-// DELETE /api/products/[id] - Delete a product
+// DELETE /api/products/[id] - Delete a product (and its stored image, if any)
 export async function DELETE(_request: Request, context: RouteContext) {
   const { id } = await context.params;
 
@@ -96,6 +110,12 @@ export async function DELETE(_request: Request, context: RouteContext) {
 
   if (error || !data) {
     return NextResponse.json({ error: "Product not found" }, { status: 404 });
+  }
+
+  if (data.image_path && !data.image_path.startsWith("http")) {
+    await supabase.storage
+      .from(PRODUCT_IMAGES_BUCKET)
+      .remove([data.image_path]);
   }
 
   return NextResponse.json(

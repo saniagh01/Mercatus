@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { supabase } from "../../../lib/products/db";
 import { createProductSchema } from "../../../lib/validations/products";
 import { withStockStatus } from "../../../lib/products/stock";
+import { getProductImageUrl } from "../../../lib/products/storage";
 
 // GET /api/products - List products with optional search, category_id, and stock_status filters
 export async function GET(request: Request) {
@@ -32,7 +33,10 @@ export async function GET(request: Request) {
     );
   }
 
-  let products = (data ?? []).map(withStockStatus);
+  let products = (data ?? []).map((product) => ({
+    ...withStockStatus(product),
+    image_url: getProductImageUrl(product.image_path),
+  }));
 
   if (stockStatus) {
     products = products.filter((p) => p.stock_status === stockStatus);
@@ -71,7 +75,12 @@ export async function POST(request: Request) {
     }
 
     return NextResponse.json(
-      { product: withStockStatus(data) },
+      {
+        product: {
+          ...withStockStatus(data),
+          image_url: getProductImageUrl(data.image_path),
+        },
+      },
       { status: 201 }
     );
   } catch {
